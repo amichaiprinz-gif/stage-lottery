@@ -8,5 +8,10 @@ for t in tests/test_*.py; do
   total=$((total + 1))
   python3 "$t" || failed=$((failed + 1))
 done
+for t in tests/test_*.js; do
+  [ -e "$t" ] || continue
+  total=$((total + 1))
+  node "$t" || failed=$((failed + 1))
+done
 echo "$((total - failed)) מתוך $total בדיקות עברו"
 [ "$failed" -eq 0 ]
