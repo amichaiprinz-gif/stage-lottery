@@ -25,6 +25,9 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:
 .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:18px}
 header h1{font-family:var(--display);font-weight:700;font-size:1.9rem;line-height:1.2;margin:0 0 6px;text-wrap:balance}
 header p{margin:0;color:var(--muted);max-width:60ch}
+.about{color:var(--muted);font-size:.9rem}
+.about p{margin:0}
+.about a{color:var(--accent)}
 .tag{display:inline-block;font-size:.78rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:2px 8px;margin-bottom:8px}
 .notice{border:1px solid var(--red);background:var(--red-soft);border-radius:8px;padding:10px 14px;font-size:.92rem}
 .notice b{color:var(--red)}
@@ -86,6 +89,10 @@ details li{margin-bottom:4px}
   <p>כלי לא רשמי. אינו קשור למשרד הבריאות ואינו מחליף את המידע הרשמי.</p>
   <p>מדרגים את בתי החולים, והסימולטור מריץ את ההגרלה אלפי פעמים מול מחזור מדומה בגודל של אותה שנה. התוצאה היא הסיכוי שלך לכל בית חולים.</p>
 </header>
+<div class="about">
+  <p>הנתונים נכונים ל <time datetime="2026-11-29">29.11.2026</time>.</p>
+  <p>מצאתם טעות? <a href="https://github.com/amichaiprinz-gif/stage-lottery/issues/new?title=%D7%98%D7%A2%D7%95%D7%AA%20%D7%91%D7%A1%D7%99%D7%9E%D7%95%D7%9C%D7%98%D7%95%D7%A8%3A%20&amp;body=%D7%90%D7%99%D7%A4%D7%94%20%D7%91%D7%93%D7%A3%3A%0A%0A%D7%9E%D7%94%20%D7%9B%D7%AA%D7%95%D7%91%20%D7%A9%D7%9D%3A%0A%0A%D7%9E%D7%94%20%D7%A0%D7%9B%D7%95%D7%9F%20%D7%9C%D7%93%D7%A2%D7%AA%D7%9A%2C%20%D7%95%D7%9E%D7%90%D7%99%D7%A4%D7%94%20%D7%96%D7%94%20%D7%99%D7%93%D7%95%D7%A2%20%28%D7%A7%D7%99%D7%A9%D7%95%D7%A8%20%D7%90%D7%9D%20%D7%99%D7%A9%29%3A%0A" target="_blank" rel="noopener">דווחו עליה כאן</a>. הדיווח נפתח כפנייה גלויה לכולם באתר GitHub, ונדרש בו חשבון GitHub.</p>
+</div>
 <div class="notice"><b>מה רשמי ומה לא.</b> הביקוש לכל בית חולים הוא נתון רשמי של משרד הבריאות, לכל הגרלה מ 2017 עד 2026. מספר המקומות בכל בית חולים לא מפורסם. הוא מחושב כאן לפי הכלל של משרד הבריאות, ביחס למספר המיטות של בית החולים, ולכן הוא אומדן. תוספת הפריפריה לא כלולה.</div>
 <div class="cols">
 <section aria-labelledby="h-rank">
