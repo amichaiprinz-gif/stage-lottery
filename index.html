@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .flag{border:1px solid var(--line);background:var(--paper);border-radius:6px;height:36px;padding:0 8px;font-size:.8rem;white-space:nowrap}
 li.red .flag{background:var(--red);border-color:var(--red);color:#fff}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.run{margin-top:14px;width:100%;border:0;border-radius:8px;background:var(--accent);color:var(--card);font-weight:700;padding:12px;font-size:1rem}
+.run{margin-top:14px;width:100%;border:0;border-radius:8px;background:var(--accent);color:var(--card);font-weight:700;padding:12px;font-size:1rem;position:sticky;bottom:10px;z-index:3;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .run:disabled{opacity:.6}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 14px}
 .tile{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -227,7 +227,7 @@ function freeAtMyTurn(D,cohort,rnd){
   return free;
 }
 if(typeof module!=="undefined")module.exports={makeRng:makeRng,shuffle:shuffle,makeCohort:makeCohort,freeAtMyTurn:freeAtMyTurn};
-var YEAR="2026",D=DATA[YEAR],order=D.names.slice(),red={},last=null,prev=null,busy=false,runNo=0;
+var YEAR="2026",D=DATA[YEAR],order=D.names.slice(),red={},last=null,prev=null,busy=false,runNo=0,runId=0;
 D.names.slice(-5).forEach(function(n){red[n]=true;});   // example marks, so the page opens in a working state
 var $=function(id){return document.getElementById(id);};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
@@ -252,7 +252,7 @@ function renderRank(){
 }
 // Drag by the grip: the row follows the finger, the rows it passes slide aside, and the order changes on release.
 function startDrag(ev,li,grip){
-  if(busy)return;ev.preventDefault();
+  ev.preventDefault();
   var ol=$("rank"),items=Array.prototype.slice.call(ol.children),i0=items.indexOf(li);
   var rects=items.map(function(it){return it.getBoundingClientRect();});
   var step=items.length>1?rects[1].top-rects[0].top:rects[0].height;
@@ -313,12 +313,15 @@ function renderResults(){
   } else ul.appendChild(el("li","","הסיכון למקום שלא רוצה נמוך מ 0.3%, ואין מה לשפר בסימון."));
 }
 function run(){
-  if(busy)return;busy=true;$("run").disabled=true;$("year").disabled=true;
-  var total=10000,done=0,rnd=makeRng(1000+(runNo++)),m=D.names.length,mine=order.map(function(n){return D.names.indexOf(n);});
+  // a new press starts over with the order as it is now: on a slow phone the first run can take long, and the button stays live
+  var me=++runId,ord=order.slice();busy=true;
+  var total=10000,done=0,rnd=makeRng(1000+(runNo++)),m=D.names.length,mine=ord.map(function(n){return D.names.indexOf(n);});
   var got=new Array(m).fill(0),open=new Array(m).fill(0),rescue=new Array(m).fill(0),isRed=D.names.map(function(n){return !!red[n];}),cohort=null;
   function step(){
-    var end=Math.min(done+250,total);
-    for(;done<end;done++){
+    if(me!==runId)return;
+    // slices of about 30 ms, so that a press on a slow phone is answered between them (a fixed 250 draws froze it for seconds)
+    var t0=Date.now();
+    for(;done<total&&(done%25!==0||Date.now()-t0<30);done++){
       if(done%25===0)cohort=makeCohort(D,rnd);
       var free=freeAtMyTurn(D,cohort,rnd),h,i,okFree=false;
       for(h=0;h<m;h++)if(free[h]>0){open[h]++;if(!isRed[h])okFree=true;}
@@ -329,8 +332,8 @@ function run(){
     if(done<total){setTimeout(step,0);return;}
     var pack=function(a){var o={};D.names.forEach(function(n,i){o[n]=a[i];});return o;},r2={};
     D.names.forEach(function(n,i){if(isRed[i])r2[n]=rescue[i];});
-    prev=last;last={order:order.slice(),got:pack(got),open:pack(open),rescue:r2,red:JSON.parse(JSON.stringify(red)),draws:total};
-    renderResults();busy=false;$("run").disabled=false;$("year").disabled=false;
+    prev=last;last={order:ord,got:pack(got),open:pack(open),rescue:r2,red:JSON.parse(JSON.stringify(red)),draws:total};
+    renderResults();busy=false;
     $("status").textContent=prev?"הסתיים. העמודה \"קודם\" מציגה את ההרצה הקודמת.":"הסתיים. אפשר לשנות את הדירוג ולהריץ שוב כדי להשוות.";
   }
   step();
